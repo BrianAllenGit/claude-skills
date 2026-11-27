@@ -1,0 +1,11 @@
+# Final review and finish
+
+Part of the `execute-plan` skill. Every task is complete.
+
+1. **Package the whole change:** log, stat and `git diff -U10` from the commit the work started at (the first task's BASE) to HEAD, into one file in the work dir.
+2. **Whole-change review on your own model (no `model` override), read-only.** Dispatch one reviewer (a read-only agent type, or general-purpose with the read-only rule) with the plan path, the spec path, the package path, the Global constraints, the plan's Review focus section, and the run log's deferred-minor and parked lines so it can triage what must be fixed. It looks for cross-task problems: interface drift, stale identifiers, missed spec requirements, conflicts between tasks. Findings as text, status line last.
+3. **Fix wave:** if it has findings, dispatch ONE fix subagent with the complete list (not one per finding), then exactly one scoped re-review of the fix range (`re-review-prompt.md`). No second wave. Adjudicate residuals as in the breaker in `references/fix-loop.md`: park with decisions, or decide on load-bearing ones.
+4. **Full suite and sweep yourself:** run the full test suite and the plan's verification sweep (build, lint against baseline, stale-identifier grep). Read the output. Anything unrun is reported as "unverified".
+5. **Commit and push per project rules.** Default: work was done on a feature branch created at the start of the run; push the branch and open a pull request for the user to merge. Never push to the main branch. If the project rules say otherwise, or an outward action is not covered by them, stop and ask in your final message.
+6. **Close out:** set the plan's `status` to `done` (or leave `stable` if parked items remain, and say so), tick its checkboxes, append the final entries to the run log, and commit the docs if they live in a git repo.
+7. **Final message to the user:** answer first (done or not, evidence: test counts, commit shas, links). Then "Decisions I made": every `Decision:` and `parked` line from the run log, in order, each with what it costs if wrong. The list is exhaustive. Then anything batched for them, numbered, with a recommendation each. End with the status line.
